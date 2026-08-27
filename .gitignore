@@ -1,3 +1,8 @@
 ref/
 .DS_Store
 index_dev.html
+node_modules
+dist
+.astro
+*.local
+*.log
