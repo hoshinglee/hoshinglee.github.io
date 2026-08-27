@@ -1,3 +1,5 @@
+import { lazy } from 'react'
+
 import { Credentials } from '../components/Credentials'
 import { ExperienceItem } from '../components/ExperienceItem'
 import { ProjectCard } from '../components/ProjectCard'
@@ -6,11 +8,15 @@ import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
 import { portfolio } from '../content/portfolio'
 import { useReducedMotion } from '../hooks/useReducedMotion'
+import { useSceneQuality } from '../hooks/useSceneQuality'
 import { SceneBoundary } from '../scenes/SceneBoundary'
 import { TerminalShell } from '../terminal/TerminalShell'
 
+const CityScene = lazy(() => import('../scenes/city/CityScene'))
+
 export function App() {
   const reducedMotion = useReducedMotion()
+  const sceneQuality = useSceneQuality()
 
   return (
     <>
@@ -20,7 +26,11 @@ export function App() {
       />
       <main id="main-content">
         <section className="hero" id="top" aria-labelledby="hero-title">
-          <SceneBoundary reducedMotion={reducedMotion} />
+          <SceneBoundary
+            scene={CityScene}
+            quality={sceneQuality}
+            reducedMotion={reducedMotion}
+          />
           <div className="hero-copy">
             <p className="eyebrow">Portfolio / data systems / experiments</p>
             <h1 id="hero-title">{portfolio.profile.name}</h1>

@@ -298,7 +298,16 @@ p {
   position: absolute;
   z-index: -2;
   inset: 0;
+  background:
+    radial-gradient(circle at 77% 45%, rgba(52, 119, 128, 0.22), transparent 31rem),
+    #061015;
   pointer-events: none;
+}
+
+.scene-boundary canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
 }
 
 .scene-fallback {
