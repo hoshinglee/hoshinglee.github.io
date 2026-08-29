@@ -46,6 +46,13 @@ export function App() {
               <a className="button button-secondary" href="#experience">
                 View experience
               </a>
+              <a
+                className="button button-secondary"
+                href={portfolio.profile.resume.href}
+                download
+              >
+                {portfolio.profile.resume.label}
+              </a>
             </div>
           </div>
           <div className="hero-status" aria-label="Portfolio status">
