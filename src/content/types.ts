@@ -41,6 +41,7 @@ export interface PortfolioContent {
     positioning: string
     introduction: string
     about: readonly string[]
+    resume: LinkItem
   }
   navigation: readonly LinkItem[]
   projects: readonly Project[]

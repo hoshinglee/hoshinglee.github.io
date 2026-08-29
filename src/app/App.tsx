@@ -46,6 +46,13 @@ export function App() {
               <a className="button button-secondary" href="#experience">
                 View experience
               </a>
+              <a
+                className="button button-secondary"
+                href={portfolio.profile.resume.href}
+                download
+              >
+                {portfolio.profile.resume.label}
+              </a>
             </div>
           </div>
           <div className="hero-status" aria-label="Portfolio status">
@@ -148,8 +155,8 @@ export function App() {
         <section className="section terminal-section" id="terminal">
           <SectionHeading
             eyebrow="06 / AI terminal"
-            title="A clean boundary for the next interface."
-            introduction="The external chatbot dependency is gone. This local shell is deliberately non-interactive until the terminal phase."
+            title="Query the public portfolio index."
+            introduction="A deterministic local interface for the same work and experience shown in HTML, with a clean adapter boundary for a future server-side assistant."
           />
           <TerminalShell />
         </section>
