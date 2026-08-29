@@ -55,16 +55,19 @@ export const cityQuality: Record<SceneQuality, CityQualityConfig> = {
 }
 
 export type GuardianScanMode = 'rare' | 'off' | 'preview'
+export type NarrativeMode = 'scroll' | 'off' | 'mess' | 'structure' | 'decision'
 
 export interface CityFeatureConfig {
   atmosphereEnabled: boolean
   guardianEnabled: boolean
+  narrativeMode: NarrativeMode
   scanMode: GuardianScanMode
 }
 
 export const defaultCityFeatures: CityFeatureConfig = {
   atmosphereEnabled: true,
   guardianEnabled: true,
+  narrativeMode: 'scroll',
   scanMode: 'rare',
 }
 

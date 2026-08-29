@@ -4,6 +4,7 @@ import {
   defaultCityFeatures,
   type CityFeatureConfig,
   type GuardianScanMode,
+  type NarrativeMode,
 } from './config'
 
 function subscribe(callback: () => void) {
@@ -23,10 +24,19 @@ export function resolveCityFeatures(search: string): CityFeatureConfig {
     requestedScan === 'off' || requestedScan === 'preview'
       ? requestedScan
       : defaultCityFeatures.scanMode
+  const requestedNarrative = params.get('narrative')
+  const narrativeMode: NarrativeMode =
+    requestedNarrative === 'off' ||
+    requestedNarrative === 'mess' ||
+    requestedNarrative === 'structure' ||
+    requestedNarrative === 'decision'
+      ? requestedNarrative
+      : defaultCityFeatures.narrativeMode
 
   return {
     atmosphereEnabled: params.get('atmosphere') !== 'off',
     guardianEnabled: params.get('guardian') !== 'off',
+    narrativeMode,
     scanMode,
   }
 }

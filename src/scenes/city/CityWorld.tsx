@@ -1,6 +1,8 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 
+import type { ScrollProgressSource } from '../scrollProgress'
 import type { SceneQuality } from '../types'
+import { AdaptiveFog } from './AdaptiveFog'
 import { Atmosphere } from './Atmosphere'
 import { CameraRig } from './CameraRig'
 import {
@@ -15,20 +17,35 @@ import { Infrastructure } from './Infrastructure'
 import { InstancedCity } from './InstancedCity'
 import { LayeredHaze } from './LayeredHaze'
 import { Megastructures } from './Megastructures'
+import { NarrativeController } from './NarrativeController'
+import { ScrollNarrative } from './ScrollNarrative'
 
 interface CityWorldProps {
   features: CityFeatureConfig
   quality: SceneQuality
   reducedMotion: boolean
+  scrollProgress: ScrollProgressSource
 }
 
-export function CityWorld({ features, quality, reducedMotion }: CityWorldProps) {
+export function CityWorld({
+  features,
+  quality,
+  reducedMotion,
+  scrollProgress,
+}: CityWorldProps) {
   const config = cityQuality[quality]
   const layout = useMemo(() => generateCity(`${CITY_SEED}-${quality}`, config), [config, quality])
+  const narrativeProgress = useRef(0)
 
   return (
     <>
-      {features.atmosphereEnabled ? <fog attach="fog" args={[cityPalette.fog, 22, 84]} /> : null}
+      <NarrativeController
+        mode={features.narrativeMode}
+        progressRef={narrativeProgress}
+        reducedMotion={reducedMotion}
+        source={scrollProgress}
+      />
+      {features.atmosphereEnabled ? <AdaptiveFog progress={narrativeProgress} /> : null}
       <ambientLight color="#a9cbd0" intensity={0.9} />
       <directionalLight color="#8ccbd2" intensity={1.7} position={[8, 18, 12]} />
       <directionalLight color="#765f55" intensity={0.52} position={[-12, 8, -20]} />
@@ -38,13 +55,25 @@ export function CityWorld({ features, quality, reducedMotion }: CityWorldProps) 
         <meshStandardMaterial color={cityPalette.ground} metalness={0.15} roughness={0.94} />
       </mesh>
 
-      <InstancedCity layout={layout} />
+      <InstancedCity layout={layout} narrativeProgress={narrativeProgress} />
       <Megastructures />
       <Infrastructure />
+      {features.narrativeMode !== 'off' ? (
+        <ScrollNarrative
+          layout={layout}
+          progress={narrativeProgress}
+          quality={quality}
+        />
+      ) : null}
       {features.atmosphereEnabled ? (
         <>
-          <LayeredHaze layerCount={config.hazeLayers} reducedMotion={reducedMotion} />
+          <LayeredHaze
+            layerCount={config.hazeLayers}
+            narrativeProgress={narrativeProgress}
+            reducedMotion={reducedMotion}
+          />
           <Atmosphere
+            narrativeProgress={narrativeProgress}
             particleCount={config.particles}
             trafficCount={config.trafficPoints}
             reducedMotion={reducedMotion}

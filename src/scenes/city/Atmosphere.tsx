@@ -1,22 +1,26 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import type { BufferAttribute, Points } from 'three'
+import type { BufferAttribute, Points, PointsMaterial } from 'three'
 
 import { cityPalette } from './config'
+import { getNarrativeWeights, type NarrativeProgressRef } from './narrative'
 import { between, createSeededRandom } from './random'
 
 interface AtmosphereProps {
+  narrativeProgress: NarrativeProgressRef
   particleCount: number
   trafficCount: number
   reducedMotion: boolean
 }
 
 export function Atmosphere({
+  narrativeProgress,
   particleCount,
   trafficCount,
   reducedMotion,
 }: AtmosphereProps) {
   const trafficRef = useRef<Points>(null)
+  const particlesMaterialRef = useRef<PointsMaterial>(null)
   const particles = useMemo(() => {
     const random = createSeededRandom('uncertain-megacity-atmosphere')
     const positions = new Float32Array(particleCount * 3)
@@ -45,6 +49,11 @@ export function Atmosphere({
   }, [trafficCount])
 
   useFrame((_, delta) => {
+    if (particlesMaterialRef.current) {
+      const { decision, structure } = getNarrativeWeights(narrativeProgress.current)
+      particlesMaterialRef.current.opacity = 0.2 - structure * 0.075 - decision * 0.025
+    }
+
     if (reducedMotion || !trafficRef.current) return
 
     const attribute = trafficRef.current.geometry.attributes.position as BufferAttribute
@@ -64,6 +73,7 @@ export function Atmosphere({
           <bufferAttribute attach="attributes-position" args={[particles, 3]} />
         </bufferGeometry>
         <pointsMaterial
+          ref={particlesMaterialRef}
           color={cityPalette.cool}
           depthWrite={false}
           opacity={0.2}
