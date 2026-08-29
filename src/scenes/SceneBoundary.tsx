@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react'
 import { supportsWebGL } from './capabilities'
+import type { ScrollProgressSource } from './scrollProgress'
 import type { PortfolioSceneComponent, SceneQuality } from './types'
 
 interface SceneErrorBoundaryProps {
@@ -63,12 +64,14 @@ interface SceneBoundaryProps {
   scene?: PortfolioSceneComponent
   quality?: SceneQuality
   reducedMotion: boolean
+  scrollProgress: ScrollProgressSource
 }
 
 export function SceneBoundary({
   scene: Scene,
   quality = 'medium',
   reducedMotion,
+  scrollProgress,
 }: SceneBoundaryProps) {
   const [status, setStatus] = useState<'checking' | 'ready' | 'unsupported'>(
     Scene ? 'checking' : 'unsupported',
@@ -100,7 +103,11 @@ export function SceneBoundary({
     <div className="scene-boundary">
       <SceneErrorBoundary fallback={fallback}>
         <Suspense fallback={fallback}>
-          <Scene quality={quality} reducedMotion={reducedMotion} />
+          <Scene
+            quality={quality}
+            reducedMotion={reducedMotion}
+            scrollProgress={scrollProgress}
+          />
         </Suspense>
       </SceneErrorBoundary>
     </div>

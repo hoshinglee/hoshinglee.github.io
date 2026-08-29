@@ -7,6 +7,7 @@ import { SectionHeading } from '../components/SectionHeading'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
 import { portfolio } from '../content/portfolio'
+import { useHeroScrollProgress } from '../hooks/useHeroScrollProgress'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { useSceneQuality } from '../hooks/useSceneQuality'
 import { SceneBoundary } from '../scenes/SceneBoundary'
@@ -17,6 +18,7 @@ const CityScene = lazy(() => import('../scenes/city/CityScene'))
 export function App() {
   const reducedMotion = useReducedMotion()
   const sceneQuality = useSceneQuality()
+  const scrollProgress = useHeroScrollProgress('top')
 
   return (
     <>
@@ -30,6 +32,7 @@ export function App() {
             scene={CityScene}
             quality={sceneQuality}
             reducedMotion={reducedMotion}
+            scrollProgress={scrollProgress}
           />
           <div className="hero-copy">
             <p className="eyebrow">Portfolio / data systems / experiments</p>

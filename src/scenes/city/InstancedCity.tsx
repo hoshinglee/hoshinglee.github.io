@@ -1,11 +1,20 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { Color, InstancedMesh, Object3D, StaticDrawUsage } from 'three'
+import { useFrame } from '@react-three/fiber'
+import {
+  Color,
+  InstancedMesh,
+  type MeshBasicMaterial,
+  Object3D,
+  StaticDrawUsage,
+} from 'three'
 
 import type { CityLayout, TowerSpec } from './generateCity'
 import { cityPalette } from './config'
+import { getNarrativeWeights, type NarrativeProgressRef } from './narrative'
 
 interface InstancedCityProps {
   layout: CityLayout
+  narrativeProgress: NarrativeProgressRef
 }
 
 interface LightBandSpec {
@@ -32,13 +41,14 @@ function setStaticMatrices(
   mesh.instanceMatrix.needsUpdate = true
 }
 
-export function InstancedCity({ layout }: InstancedCityProps) {
+export function InstancedCity({ layout, narrativeProgress }: InstancedCityProps) {
   const bodiesRef = useRef<InstancedMesh>(null)
   const tiersRef = useRef<InstancedMesh>(null)
   const crownsRef = useRef<InstancedMesh>(null)
   const bridgesRef = useRef<InstancedMesh>(null)
   const lightsRef = useRef<InstancedMesh>(null)
   const ghostsRef = useRef<InstancedMesh>(null)
+  const ghostMaterialRef = useRef<MeshBasicMaterial>(null)
   const platformsRef = useRef<InstancedMesh>(null)
   const spinesRef = useRef<InstancedMesh>(null)
   const tiers = useMemo(() => layout.towers.filter((tower) => tower.tierHeight > 0), [layout])
@@ -170,6 +180,12 @@ export function InstancedCity({ layout }: InstancedCityProps) {
     })
   }, [crowns, layout, lightBands, platforms, spines, tiers])
 
+  useFrame(() => {
+    if (!ghostMaterialRef.current) return
+    const { decision, structure } = getNarrativeWeights(narrativeProgress.current)
+    ghostMaterialRef.current.opacity = 0.2 - structure * 0.075 - decision * 0.025
+  })
+
   return (
     <group>
       <instancedMesh ref={bodiesRef} args={[undefined, undefined, layout.towers.length]}>
@@ -241,6 +257,7 @@ export function InstancedCity({ layout }: InstancedCityProps) {
       <instancedMesh ref={ghostsRef} args={[undefined, undefined, layout.ghosts.length]}>
         <boxGeometry />
         <meshBasicMaterial
+          ref={ghostMaterialRef}
           color={cityPalette.cool}
           depthWrite={false}
           opacity={0.2}

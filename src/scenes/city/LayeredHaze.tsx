@@ -3,13 +3,16 @@ import { useFrame } from '@react-three/fiber'
 import { Color, ShaderMaterial } from 'three'
 
 import { cityPalette } from './config'
+import { getNarrativeWeights, type NarrativeProgressRef } from './narrative'
 
 interface LayeredHazeProps {
   layerCount: number
+  narrativeProgress: NarrativeProgressRef
   reducedMotion: boolean
 }
 
 interface HazeLayerProps {
+  narrativeProgress: NarrativeProgressRef
   opacity: number
   phase: number
   position: [number, number, number]
@@ -53,7 +56,14 @@ const hazeLayers = [
   scale: [number, number, number]
 }>
 
-function HazeLayer({ opacity, phase, position, reducedMotion, scale }: HazeLayerProps) {
+function HazeLayer({
+  narrativeProgress,
+  opacity,
+  phase,
+  position,
+  reducedMotion,
+  scale,
+}: HazeLayerProps) {
   const materialRef = useRef<ShaderMaterial>(null)
   const uniforms = useMemo(
     () => ({
@@ -65,9 +75,16 @@ function HazeLayer({ opacity, phase, position, reducedMotion, scale }: HazeLayer
   )
 
   useFrame(({ clock }) => {
-    if (reducedMotion || !materialRef.current) return
-    const timeUniform = materialRef.current.uniforms.uTime
-    if (timeUniform) timeUniform.value = phase + clock.getElapsedTime() * 0.008
+    if (!materialRef.current) return
+    const { decision, structure } = getNarrativeWeights(narrativeProgress.current)
+    const opacityUniform = materialRef.current.uniforms.uOpacity
+    if (opacityUniform) {
+      opacityUniform.value = opacity * (1 - structure * 0.28 - decision * 0.08)
+    }
+    if (!reducedMotion) {
+      const timeUniform = materialRef.current.uniforms.uTime
+      if (timeUniform) timeUniform.value = phase + clock.getElapsedTime() * 0.008
+    }
   })
 
   return (
@@ -85,12 +102,17 @@ function HazeLayer({ opacity, phase, position, reducedMotion, scale }: HazeLayer
   )
 }
 
-export function LayeredHaze({ layerCount, reducedMotion }: LayeredHazeProps) {
+export function LayeredHaze({
+  layerCount,
+  narrativeProgress,
+  reducedMotion,
+}: LayeredHazeProps) {
   return (
     <group>
       {hazeLayers.slice(0, layerCount).map((layer) => (
         <HazeLayer
           key={layer.position[2]}
+          narrativeProgress={narrativeProgress}
           opacity={layer.opacity}
           phase={layer.phase}
           position={layer.position}

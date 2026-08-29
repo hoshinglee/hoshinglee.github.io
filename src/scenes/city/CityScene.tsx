@@ -5,7 +5,11 @@ import { cityPalette, cityQuality } from './config'
 import { CityWorld } from './CityWorld'
 import { useCityFeatures } from './useCityFeatures'
 
-export default function CityScene({ quality, reducedMotion }: PortfolioSceneProps) {
+export default function CityScene({
+  quality,
+  reducedMotion,
+  scrollProgress,
+}: PortfolioSceneProps) {
   const config = cityQuality[quality]
   const features = useCityFeatures()
 
@@ -22,7 +26,12 @@ export default function CityScene({ quality, reducedMotion }: PortfolioSceneProp
       onCreated={({ gl }) => gl.setClearColor(cityPalette.background, 0)}
       performance={{ min: 0.55 }}
     >
-      <CityWorld features={features} quality={quality} reducedMotion={reducedMotion} />
+      <CityWorld
+        features={features}
+        quality={quality}
+        reducedMotion={reducedMotion}
+        scrollProgress={scrollProgress}
+      />
     </Canvas>
   )
 }
