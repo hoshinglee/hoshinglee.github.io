@@ -3,9 +3,11 @@ import { Canvas } from '@react-three/fiber'
 import type { PortfolioSceneProps } from '../types'
 import { cityPalette, cityQuality } from './config'
 import { CityWorld } from './CityWorld'
+import { useCityFeatures } from './useCityFeatures'
 
 export default function CityScene({ quality, reducedMotion }: PortfolioSceneProps) {
   const config = cityQuality[quality]
+  const features = useCityFeatures()
 
   return (
     <Canvas
@@ -20,7 +22,7 @@ export default function CityScene({ quality, reducedMotion }: PortfolioSceneProp
       onCreated={({ gl }) => gl.setClearColor(cityPalette.background, 0)}
       performance={{ min: 0.55 }}
     >
-      <CityWorld quality={quality} reducedMotion={reducedMotion} />
+      <CityWorld features={features} quality={quality} reducedMotion={reducedMotion} />
     </Canvas>
   )
 }
