@@ -19,6 +19,8 @@ import { LayeredHaze } from './LayeredHaze'
 import { Megastructures } from './Megastructures'
 import { NarrativeController } from './NarrativeController'
 import { ScrollNarrative } from './ScrollNarrative'
+import { shouldEnableMicroEvents } from './events/capabilities'
+import { MicroEventSystem } from './events/MicroEventSystem'
 
 interface CityWorldProps {
   features: CityFeatureConfig
@@ -64,6 +66,9 @@ export function CityWorld({
           progress={narrativeProgress}
           quality={quality}
         />
+      ) : null}
+      {shouldEnableMicroEvents(features, quality, reducedMotion) ? (
+        <MicroEventSystem features={features} />
       ) : null}
       {features.atmosphereEnabled ? (
         <>

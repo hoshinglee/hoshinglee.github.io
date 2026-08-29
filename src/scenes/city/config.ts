@@ -1,4 +1,8 @@
 import type { SceneQuality } from '../types'
+import type {
+  MicroEventFamilyFlags,
+  MicroEventMode,
+} from './events/types'
 
 export interface CityQualityConfig {
   columns: number
@@ -59,6 +63,9 @@ export type NarrativeMode = 'scroll' | 'off' | 'mess' | 'structure' | 'decision'
 
 export interface CityFeatureConfig {
   atmosphereEnabled: boolean
+  eventFamilies: MicroEventFamilyFlags
+  eventMode: MicroEventMode
+  eventPhase: string | null
   guardianEnabled: boolean
   narrativeMode: NarrativeMode
   scanMode: GuardianScanMode
@@ -66,10 +73,25 @@ export interface CityFeatureConfig {
 
 export const defaultCityFeatures: CityFeatureConfig = {
   atmosphereEnabled: true,
+  eventFamilies: {
+    cyber: true,
+    human: true,
+    prediction: true,
+  },
+  eventMode: 'rare',
+  eventPhase: null,
   guardianEnabled: true,
   narrativeMode: 'scroll',
   scanMode: 'rare',
 }
+
+export const microEventConfig = {
+  cooldown: [54, 86] as [number, number],
+  firstDelay: [24, 36] as [number, number],
+  previewCooldown: [1.5, 1.5] as [number, number],
+  previewFirstDelay: [0.8, 0.8] as [number, number],
+  seed: `${CITY_SEED}-micro-events`,
+} as const
 
 export const guardianConfig = {
   position: [22, 22.5, -48] as [number, number, number],
