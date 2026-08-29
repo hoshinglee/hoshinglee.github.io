@@ -10,6 +10,10 @@ export const portfolio = {
       'I am a data scientist working across GenAI, NLP, machine learning, data engineering, and analytics.',
       'This portfolio keeps the work easy to inspect while leaving room for experiments that are still taking shape.',
     ],
+    resume: {
+      label: 'Download résumé',
+      href: '/gerard-lee-resume.pdf',
+    },
   },
   navigation: [
     { label: 'Work', href: '#work' },
