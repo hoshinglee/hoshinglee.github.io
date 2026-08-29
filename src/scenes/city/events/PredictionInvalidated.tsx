@@ -62,11 +62,16 @@ export function PredictionInvalidated({ frameRef }: PredictionInvalidatedProps) 
   )
   const predictionGeometry = useMemo(() => curveSegments(predictedCurve), [predictedCurve])
   const actualPositions = useMemo(() => new Float32Array(3), [])
+  const actualPosition = useMemo(() => new Vector3(), [])
+  const envelopePosition = useMemo(
+    () => predictedCurve.getPoint(0.76, new Vector3()),
+    [predictedCurve],
+  )
 
   useFrame(() => {
     const frame = frameRef.current
     const active = frame.active && frame.family === 'prediction'
-    let actualPosition = start
+    actualPosition.copy(start)
     let actualOpacity = 0
     let predictionOpacity = 0
     let envelopeOpacity = 0
@@ -77,28 +82,28 @@ export function PredictionInvalidated({ frameRef }: PredictionInvalidatedProps) 
       const progress = frame.phaseProgress
       actualOpacity = frame.phase === 'fade' ? 0.8 * (1 - progress) : 0.8
       if (frame.phase === 'tracking') {
-        actualPosition = predictedCurve.getPoint(progress * 0.42)
+        predictedCurve.getPoint(progress * 0.42, actualPosition)
         predictionOpacity = 0.22 * MathUtils.smoothstep(progress, 0, 0.22)
         envelopeOpacity = 0.12
         confidence = MathUtils.lerp(0.86, 0.78, progress)
       } else if (frame.phase === 'diverge') {
-        actualPosition = actualCurve.getPoint(progress)
+        actualCurve.getPoint(progress, actualPosition)
         predictionOpacity = 0.24
         envelopeOpacity = 0.18
         confidence = MathUtils.lerp(0.78, 0.46, progress)
       } else if (frame.phase === 'confidence') {
-        actualPosition = actualCurve.getPoint(1)
+        actualPosition.copy(actualEnd)
         predictionOpacity = 0.22
         envelopeOpacity = 0.14 + progress * 0.08
         confidence = MathUtils.lerp(0.46, 0.18, progress)
       } else if (frame.phase === 'invalidate') {
-        actualPosition = new Vector3().lerpVectors(actualEnd, actualExit, progress)
+        actualPosition.lerpVectors(actualEnd, actualExit, progress)
         predictionOpacity = 0.22 * (1 - MathUtils.smoothstep(progress, 0.18, 0.92))
         envelopeOpacity = 0.18 * (1 - progress)
         confidence = MathUtils.lerp(0.18, 0.05, progress)
         invalidOpacity = Math.sin(progress * Math.PI) * 0.82
       } else if (frame.phase === 'fade') {
-        actualPosition = actualExit
+        actualPosition.copy(actualExit)
         confidence = 0.05
       }
     }
@@ -113,7 +118,7 @@ export function PredictionInvalidated({ frameRef }: PredictionInvalidatedProps) 
     if (actualMaterialRef.current) actualMaterialRef.current.opacity = actualOpacity
     if (predictionMaterialRef.current) predictionMaterialRef.current.opacity = predictionOpacity
     if (envelopeRef.current) {
-      envelopeRef.current.position.copy(predictedCurve.getPoint(0.76))
+      envelopeRef.current.position.copy(envelopePosition)
       envelopeRef.current.scale.setScalar(0.72 + (1 - confidence) * 0.8)
     }
     if (envelopeMaterialRef.current) envelopeMaterialRef.current.opacity = envelopeOpacity

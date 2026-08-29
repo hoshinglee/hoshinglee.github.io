@@ -3,7 +3,11 @@ import { useFrame } from '@react-three/fiber'
 import { Color, ShaderMaterial } from 'three'
 
 import { cityPalette } from './config'
-import { getNarrativeWeights, type NarrativeProgressRef } from './narrative'
+import {
+  getDecisionWeight,
+  getStructureWeight,
+  type NarrativeProgressRef,
+} from './narrative'
 
 interface LayeredHazeProps {
   layerCount: number
@@ -76,7 +80,8 @@ function HazeLayer({
 
   useFrame(({ clock }) => {
     if (!materialRef.current) return
-    const { decision, structure } = getNarrativeWeights(narrativeProgress.current)
+    const structure = getStructureWeight(narrativeProgress.current)
+    const decision = getDecisionWeight(narrativeProgress.current)
     const opacityUniform = materialRef.current.uniforms.uOpacity
     if (opacityUniform) {
       opacityUniform.value = opacity * (1 - structure * 0.28 - decision * 0.08)

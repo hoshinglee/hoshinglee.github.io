@@ -4,14 +4,10 @@ export interface NarrativeProgressRef {
   current: number
 }
 
-export interface NarrativeWeights {
-  decision: number
-  structure: number
+export function getStructureWeight(progress: number) {
+  return MathUtils.smootherstep(progress, 0.12, 0.68)
 }
 
-export function getNarrativeWeights(progress: number): NarrativeWeights {
-  return {
-    structure: MathUtils.smootherstep(progress, 0.12, 0.68),
-    decision: MathUtils.smootherstep(progress, 0.62, 0.96),
-  }
+export function getDecisionWeight(progress: number) {
+  return MathUtils.smootherstep(progress, 0.62, 0.96)
 }

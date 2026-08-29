@@ -33,6 +33,7 @@ export class MicroEventScheduler {
   private nextStart: number
   private readonly random: () => number
   private runId = 0
+  private readonly frame: MicroEventFrame = { ...quietMicroEventFrame }
 
   constructor(private readonly config: MicroEventSchedulerConfig) {
     this.random = createSeededRandom(config.seed)
@@ -44,14 +45,13 @@ export class MicroEventScheduler {
 
     const debugFamily = this.getDebugFamily()
     if (debugFamily && this.config.debugPhase) {
-      return {
-        active: true,
-        eventProgress: 0.58,
-        family: debugFamily,
-        phase: this.resolveDebugPhase(debugFamily, this.config.debugPhase),
-        phaseProgress: 0.58,
-        runId: 1,
-      }
+      return this.writeFrame(
+        debugFamily,
+        this.resolveDebugPhase(debugFamily, this.config.debugPhase),
+        0.58,
+        0.58,
+        1,
+      )
     }
 
     if (!this.active && elapsed >= this.nextStart) {
@@ -84,19 +84,34 @@ export class MicroEventScheduler {
     for (const phase of this.active.definition.phases) {
       const phaseEnd = phaseStart + phase.duration
       if (eventElapsed < phaseEnd) {
-        return {
-          active: true,
-          eventProgress: clamp01(eventElapsed / duration),
-          family: this.active.definition.family,
-          phase: phase.id,
-          phaseProgress: clamp01((eventElapsed - phaseStart) / phase.duration),
-          runId: this.active.runId,
-        }
+        return this.writeFrame(
+          this.active.definition.family,
+          phase.id,
+          clamp01(eventElapsed / duration),
+          clamp01((eventElapsed - phaseStart) / phase.duration),
+          this.active.runId,
+        )
       }
       phaseStart = phaseEnd
     }
 
     return quietMicroEventFrame
+  }
+
+  private writeFrame(
+    family: MicroEventFamily,
+    phase: string | null,
+    eventProgress: number,
+    phaseProgress: number,
+    runId: number,
+  ) {
+    this.frame.active = true
+    this.frame.eventProgress = eventProgress
+    this.frame.family = family
+    this.frame.phase = phase
+    this.frame.phaseProgress = phaseProgress
+    this.frame.runId = runId
+    return this.frame
   }
 
   private getDebugFamily(): MicroEventFamily | null {

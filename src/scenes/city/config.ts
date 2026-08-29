@@ -21,15 +21,15 @@ export const CITY_SEED = 'uncertain-megacity-v1'
 
 export const cityQuality: Record<SceneQuality, CityQualityConfig> = {
   low: {
-    columns: 8,
-    rows: 13,
-    coverage: 0.82,
-    guardianSegments: 64,
-    hazeLayers: 2,
-    particles: 90,
-    trafficPoints: 7,
-    ghostCount: 3,
-    dpr: [1, 1.15],
+    columns: 7,
+    rows: 11,
+    coverage: 0.78,
+    guardianSegments: 48,
+    hazeLayers: 0,
+    particles: 42,
+    trafficPoints: 4,
+    ghostCount: 2,
+    dpr: [1, 1],
     antialias: false,
   },
   medium: {
@@ -41,7 +41,7 @@ export const cityQuality: Record<SceneQuality, CityQualityConfig> = {
     particles: 180,
     trafficPoints: 12,
     ghostCount: 5,
-    dpr: [1, 1.45],
+    dpr: [1, 1.35],
     antialias: true,
   },
   high: {
@@ -53,7 +53,7 @@ export const cityQuality: Record<SceneQuality, CityQualityConfig> = {
     particles: 300,
     trafficPoints: 18,
     ghostCount: 7,
-    dpr: [1, 1.75],
+    dpr: [1, 1.6],
     antialias: true,
   },
 }

@@ -18,7 +18,11 @@ import {
 import type { SceneQuality } from '../types'
 import { cityPalette } from './config'
 import type { CityLayout, TowerSpec } from './generateCity'
-import { getNarrativeWeights, type NarrativeProgressRef } from './narrative'
+import {
+  getDecisionWeight,
+  getStructureWeight,
+  type NarrativeProgressRef,
+} from './narrative'
 
 interface ScrollNarrativeProps {
   layout: CityLayout
@@ -52,6 +56,10 @@ function geometryFromPairs(positions: number[]) {
 
 function addSegment(positions: number[], start: Vector3, end: Vector3) {
   positions.push(start.x, start.y, start.z, end.x, end.y, end.z)
+}
+
+function setElementOpacity(element: HTMLDivElement | null, opacity: number) {
+  if (element) element.style.opacity = String(MathUtils.clamp(opacity, 0, 1))
 }
 
 function addPrismOutline(
@@ -112,7 +120,7 @@ function createNarrativeData(layout: CityLayout, quality: SceneQuality): Narrati
     { columns: [0.25, 0.6], rows: [0.56, 0.82] },
     { columns: [0.58, 0.92], rows: [0.72, 1] },
   ]
-  const clusterLimit = quality === 'low' ? 2 : quality === 'medium' ? 3 : 4
+  const clusterLimit = quality === 'low' ? 1 : quality === 'medium' ? 3 : 4
   const clusters = regionDefinitions
     .slice(0, clusterLimit)
     .map((region, index) => {
@@ -195,7 +203,7 @@ function createNarrativeData(layout: CityLayout, quality: SceneQuality): Narrati
   })
 
   const decisionPositions: number[] = []
-  clusters.slice(0, 3).forEach((cluster) => {
+  clusters.slice(0, quality === 'low' ? 1 : 3).forEach((cluster) => {
     const base = new Vector3(cluster.node.x, 0.3, cluster.node.z)
     const signalHeight = Math.min(10.5, cluster.node.height * 0.62 + 1.8)
     addSegment(
@@ -217,6 +225,7 @@ function createNarrativeData(layout: CityLayout, quality: SceneQuality): Narrati
 
 export function ScrollNarrative({ layout, progress, quality }: ScrollNarrativeProps) {
   const data = useMemo(() => createNarrativeData(layout, quality), [layout, quality])
+  const detailed = quality !== 'low'
   const clusterMaterialRef = useRef<LineBasicMaterial>(null)
   const graphMaterialRef = useRef<LineBasicMaterial>(null)
   const trajectoryMaterialRef = useRef<LineBasicMaterial>(null)
@@ -256,7 +265,8 @@ export function ScrollNarrative({ layout, progress, quality }: ScrollNarrativePr
   }, [data.clusters])
 
   useFrame(() => {
-    const { decision, structure } = getNarrativeWeights(progress.current)
+    const structure = getStructureWeight(progress.current)
+    const decision = getDecisionWeight(progress.current)
     if (clusterMaterialRef.current) {
       clusterMaterialRef.current.opacity = structure * (0.48 + decision * 0.18)
     }
@@ -282,12 +292,9 @@ export function ScrollNarrative({ layout, progress, quality }: ScrollNarrativePr
     if (focalLightARef.current) focalLightARef.current.intensity = structure * 0.72 + decision * 0.24
     if (focalLightBRef.current) focalLightBRef.current.intensity = structure * 0.45 + decision * 0.2
 
-    const setLabelOpacity = (element: HTMLDivElement | null, opacity: number) => {
-      if (element) element.style.opacity = String(MathUtils.clamp(opacity, 0, 1))
-    }
-    setLabelOpacity(structureLabelRef.current, structure * (1 - decision * 0.16))
-    setLabelOpacity(unresolvedLabelRef.current, structure * (0.78 - decision * 0.2))
-    setLabelOpacity(decisionLabelRef.current, decision)
+    setElementOpacity(structureLabelRef.current, structure * (1 - decision * 0.16))
+    setElementOpacity(unresolvedLabelRef.current, structure * (0.78 - decision * 0.2))
+    setElementOpacity(decisionLabelRef.current, decision)
   })
 
   const first = data.clusters[0]
@@ -307,17 +314,19 @@ export function ScrollNarrative({ layout, progress, quality }: ScrollNarrativePr
           transparent
         />
       </lineSegments>
-      <lineSegments geometry={data.graphGeometry}>
-        <lineBasicMaterial
-          ref={graphMaterialRef}
-          color={cityPalette.coolDim}
-          depthTest={false}
-          depthWrite={false}
-          opacity={0}
-          toneMapped={false}
-          transparent
-        />
-      </lineSegments>
+      {detailed ? (
+        <lineSegments geometry={data.graphGeometry}>
+          <lineBasicMaterial
+            ref={graphMaterialRef}
+            color={cityPalette.coolDim}
+            depthTest={false}
+            depthWrite={false}
+            opacity={0}
+            toneMapped={false}
+            transparent
+          />
+        </lineSegments>
+      ) : null}
       <lineSegments geometry={data.trajectoryGeometry}>
         <lineBasicMaterial
           ref={trajectoryMaterialRef}
@@ -340,21 +349,23 @@ export function ScrollNarrative({ layout, progress, quality }: ScrollNarrativePr
           transparent
         />
       </lineSegments>
-      <instancedMesh
-        ref={confidenceMeshRef}
-        args={[undefined, undefined, data.clusters.length]}
-      >
-        <torusGeometry args={[1, 0.025, 4, 42]} />
-        <meshBasicMaterial
-          ref={confidenceMaterialRef}
-          color={cityPalette.cool}
-          depthTest={false}
-          depthWrite={false}
-          opacity={0}
-          toneMapped={false}
-          transparent
-        />
-      </instancedMesh>
+      {detailed ? (
+        <instancedMesh
+          ref={confidenceMeshRef}
+          args={[undefined, undefined, data.clusters.length]}
+        >
+          <torusGeometry args={[1, 0.025, 4, 42]} />
+          <meshBasicMaterial
+            ref={confidenceMaterialRef}
+            color={cityPalette.cool}
+            depthTest={false}
+            depthWrite={false}
+            opacity={0}
+            toneMapped={false}
+            transparent
+          />
+        </instancedMesh>
+      ) : null}
       <lineSegments geometry={data.decisionGeometry}>
         <lineBasicMaterial
           ref={decisionLineMaterialRef}
@@ -383,7 +394,7 @@ export function ScrollNarrative({ layout, progress, quality }: ScrollNarrativePr
         />
       </points>
 
-      {first ? (
+      {first && detailed ? (
         <pointLight
           ref={focalLightARef}
           color={cityPalette.cool}
@@ -393,7 +404,7 @@ export function ScrollNarrative({ layout, progress, quality }: ScrollNarrativePr
           position={[first.centre.x, first.height * 0.62, first.centre.z + 2]}
         />
       ) : null}
-      {second ? (
+      {second && detailed ? (
         <pointLight
           ref={focalLightBRef}
           color={cityPalette.warm}
@@ -404,7 +415,7 @@ export function ScrollNarrative({ layout, progress, quality }: ScrollNarrativePr
         />
       ) : null}
 
-      {first ? (
+      {first && detailed ? (
         <Html
           position={[12, 13.5, -20]}
           style={{ pointerEvents: 'none' }}
@@ -416,7 +427,7 @@ export function ScrollNarrative({ layout, progress, quality }: ScrollNarrativePr
           </div>
         </Html>
       ) : null}
-      {third ? (
+      {third && detailed ? (
         <Html
           position={[21, 8.5, -34]}
           style={{ pointerEvents: 'none' }}
@@ -428,7 +439,7 @@ export function ScrollNarrative({ layout, progress, quality }: ScrollNarrativePr
           </div>
         </Html>
       ) : null}
-      {second ? (
+      {second && detailed ? (
         <Html
           position={[19, 12, -27]}
           style={{ pointerEvents: 'none' }}

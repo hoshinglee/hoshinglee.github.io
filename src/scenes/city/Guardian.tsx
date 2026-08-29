@@ -19,6 +19,7 @@ import {
 
 interface GuardianProps {
   reducedMotion: boolean
+  restrained: boolean
   scanMode: GuardianScanMode
   segments: number
 }
@@ -60,7 +61,12 @@ function ScanAnnotation({
   )
 }
 
-export function Guardian({ reducedMotion, scanMode, segments }: GuardianProps) {
+export function Guardian({
+  reducedMotion,
+  restrained,
+  scanMode,
+  segments,
+}: GuardianProps) {
   const groupRef = useRef<Group>(null)
   const shellRef = useRef<MeshBasicMaterial>(null)
   const traceRef = useRef<MeshBasicMaterial>(null)
@@ -160,50 +166,56 @@ export function Guardian({ reducedMotion, scanMode, segments }: GuardianProps) {
           />
         </mesh>
 
-        <mesh>
-          <torusGeometry
-            args={[
-              guardianConfig.radius - 0.08,
-              0.065,
-              6,
-              segments,
-              guardianConfig.arc,
-            ]}
-          />
-          <meshBasicMaterial
-            ref={traceRef}
-            color={cityPalette.cool}
-            depthWrite={false}
-            fog={false}
-            opacity={0.08}
-            toneMapped={false}
-            transparent
-          />
-        </mesh>
+        {!restrained ? (
+          <>
+            <mesh>
+              <torusGeometry
+                args={[
+                  guardianConfig.radius - 0.08,
+                  0.065,
+                  6,
+                  segments,
+                  guardianConfig.arc,
+                ]}
+              />
+              <meshBasicMaterial
+                ref={traceRef}
+                color={cityPalette.cool}
+                depthWrite={false}
+                fog={false}
+                opacity={0.08}
+                toneMapped={false}
+                transparent
+              />
+            </mesh>
 
-        <pointLight
-          ref={lightRef}
-          color={cityPalette.cool}
-          decay={2}
-          distance={46}
-          intensity={0.16}
-        />
+            <pointLight
+              ref={lightRef}
+              color={cityPalette.cool}
+              decay={2}
+              distance={46}
+              intensity={0.16}
+            />
+          </>
+        ) : null}
       </group>
 
-      <mesh ref={scanPlaneRef} position={[14, 20, -31]} rotation={[0.02, -0.04, -0.08]}>
-        <planeGeometry args={[30, 3.8]} />
-        <shaderMaterial
-          ref={scanMaterialRef}
-          depthWrite={false}
-          fog={false}
-          fragmentShader={scanFragmentShader}
-          transparent
-          uniforms={scanUniforms}
-          vertexShader={scanVertexShader}
-        />
-      </mesh>
+      {!restrained ? (
+        <mesh ref={scanPlaneRef} position={[14, 20, -31]} rotation={[0.02, -0.04, -0.08]}>
+          <planeGeometry args={[30, 3.8]} />
+          <shaderMaterial
+            ref={scanMaterialRef}
+            depthWrite={false}
+            fog={false}
+            fragmentShader={scanFragmentShader}
+            transparent
+            uniforms={scanUniforms}
+            vertexShader={scanVertexShader}
+          />
+        </mesh>
+      ) : null}
 
-      {scanActive ? (
+      {scanActive && !restrained ? (
         <>
           <ScanAnnotation position={[15.5, 10.5, -22]}>
             <span>OBSERVE</span>

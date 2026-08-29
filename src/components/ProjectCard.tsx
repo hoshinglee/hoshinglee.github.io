@@ -35,6 +35,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
           <div className="project-links">
             {project.links.map((link) => (
               <a
+                aria-label={`${link.label} (opens in a new tab)`}
                 href={link.href}
                 key={link.href}
                 target="_blank"
