@@ -361,6 +361,16 @@ p {
   color: rgba(217, 255, 247, 0.9);
 }
 
+.event-label {
+  border-color: rgba(202, 162, 111, 0.54);
+  color: rgba(229, 189, 135, 0.84);
+}
+
+.event-label-cool {
+  border-color: rgba(108, 201, 214, 0.48);
+  color: rgba(162, 240, 229, 0.8);
+}
+
 .scene-fallback {
   position: absolute;
   inset: 0;

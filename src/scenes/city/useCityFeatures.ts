@@ -6,6 +6,7 @@ import {
   type GuardianScanMode,
   type NarrativeMode,
 } from './config'
+import type { MicroEventMode } from './events/types'
 
 function subscribe(callback: () => void) {
   window.addEventListener('popstate', callback)
@@ -32,9 +33,26 @@ export function resolveCityFeatures(search: string): CityFeatureConfig {
     requestedNarrative === 'decision'
       ? requestedNarrative
       : defaultCityFeatures.narrativeMode
+  const requestedEvent = params.get('event')
+  const eventMode: MicroEventMode =
+    params.get('events') === 'off' || requestedEvent === 'off'
+      ? 'off'
+      : requestedEvent === 'cyber' ||
+          requestedEvent === 'prediction' ||
+          requestedEvent === 'human' ||
+          requestedEvent === 'cycle'
+        ? requestedEvent
+        : defaultCityFeatures.eventMode
 
   return {
     atmosphereEnabled: params.get('atmosphere') !== 'off',
+    eventFamilies: {
+      cyber: params.get('cyber') !== 'off',
+      human: params.get('human') !== 'off',
+      prediction: params.get('prediction') !== 'off',
+    },
+    eventMode,
+    eventPhase: params.get('eventPhase'),
     guardianEnabled: params.get('guardian') !== 'off',
     narrativeMode,
     scanMode,
