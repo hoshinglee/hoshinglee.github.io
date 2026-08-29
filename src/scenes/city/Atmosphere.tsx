@@ -3,7 +3,11 @@ import { useFrame } from '@react-three/fiber'
 import type { BufferAttribute, Points, PointsMaterial } from 'three'
 
 import { cityPalette } from './config'
-import { getNarrativeWeights, type NarrativeProgressRef } from './narrative'
+import {
+  getDecisionWeight,
+  getStructureWeight,
+  type NarrativeProgressRef,
+} from './narrative'
 import { between, createSeededRandom } from './random'
 
 interface AtmosphereProps {
@@ -50,7 +54,8 @@ export function Atmosphere({
 
   useFrame((_, delta) => {
     if (particlesMaterialRef.current) {
-      const { decision, structure } = getNarrativeWeights(narrativeProgress.current)
+      const structure = getStructureWeight(narrativeProgress.current)
+      const decision = getDecisionWeight(narrativeProgress.current)
       particlesMaterialRef.current.opacity = 0.2 - structure * 0.075 - decision * 0.025
     }
 

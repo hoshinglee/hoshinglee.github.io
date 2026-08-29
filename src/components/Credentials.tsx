@@ -18,7 +18,12 @@ export function Credentials({ credentials }: CredentialsProps) {
           <li key={`${credential.provider}-${credential.name}`}>
             <span>{credential.provider}</span>
             {credential.href ? (
-              <a href={credential.href} target="_blank" rel="noreferrer">
+              <a
+                aria-label={`${credential.name} from ${credential.provider} (opens in a new tab)`}
+                href={credential.href}
+                target="_blank"
+                rel="noreferrer"
+              >
                 {credential.name} <span aria-hidden="true">↗</span>
               </a>
             ) : (

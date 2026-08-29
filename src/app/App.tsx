@@ -26,7 +26,7 @@ export function App() {
         name={portfolio.profile.name}
         navigation={portfolio.navigation}
       />
-      <main id="main-content">
+      <main id="main-content" tabIndex={-1}>
         <section className="hero" id="top" aria-labelledby="hero-title">
           <SceneBoundary
             scene={CityScene}

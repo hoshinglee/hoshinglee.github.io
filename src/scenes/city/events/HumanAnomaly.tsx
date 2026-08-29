@@ -101,11 +101,12 @@ export function HumanAnomaly({ frameRef }: HumanAnomalyProps) {
     () => lineFromPoints(revisedAgainCurve.getPoints(18)),
     [revisedAgainCurve],
   )
+  const entityPosition = useMemo(() => new Vector3(), [])
 
   useFrame(() => {
     const frame = frameRef.current
     const active = frame.active && frame.family === 'human'
-    let entityPosition = routeStart
+    entityPosition.copy(routeStart)
     let entityOpacity = 0
     let confidence = 0.74
     let routeOneOpacity = 0
@@ -117,30 +118,30 @@ export function HumanAnomaly({ frameRef }: HumanAnomalyProps) {
       const progress = frame.phaseProgress
       entityOpacity = frame.phase === 'fade' ? 0.72 * (1 - progress) : 0.72
       if (frame.phase === 'route') {
-        entityPosition = actualCurve.getPoint(progress * 0.22)
+        actualCurve.getPoint(progress * 0.22, entityPosition)
         routeOneOpacity = 0.22
         confidence = MathUtils.lerp(0.74, 0.68, progress)
       } else if (frame.phase === 'revision-one') {
-        entityPosition = actualCurve.getPoint(0.22 + progress * 0.2)
+        actualCurve.getPoint(0.22 + progress * 0.2, entityPosition)
         routeOneOpacity = 0.18 * (1 - progress)
         routeTwoOpacity = 0.24 * progress
         confidence = MathUtils.lerp(0.68, 0.46, progress)
       } else if (frame.phase === 'pause') {
-        entityPosition = pausePoint
+        entityPosition.copy(pausePoint)
         routeTwoOpacity = 0.2
         confidence = MathUtils.lerp(0.46, 0.32, progress)
       } else if (frame.phase === 'revision-two') {
-        entityPosition = actualCurve.getPoint(0.42 + progress * 0.38)
+        actualCurve.getPoint(0.42 + progress * 0.38, entityPosition)
         routeTwoOpacity = 0.16 * (1 - progress)
         routeThreeOpacity = 0.26 * progress
         confidence = MathUtils.lerp(0.32, 0.17, progress)
       } else if (frame.phase === 'outlier') {
-        entityPosition = actualCurve.getPoint(0.8 + progress * 0.2)
+        actualCurve.getPoint(0.8 + progress * 0.2, entityPosition)
         routeThreeOpacity = 0.22
         confidence = MathUtils.lerp(0.17, 0.09, progress)
         outlierOpacity = Math.sin(progress * Math.PI) * 0.76
       } else if (frame.phase === 'fade') {
-        entityPosition = routeEnd
+        entityPosition.copy(routeEnd)
         routeThreeOpacity = 0.16 * (1 - progress)
         confidence = 0.09
       }

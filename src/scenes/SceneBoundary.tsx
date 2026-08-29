@@ -1,7 +1,9 @@
 import {
   Component,
   Suspense,
+  useCallback,
   useEffect,
+  useRef,
   useState,
   type ErrorInfo,
   type ReactNode,
@@ -73,9 +75,34 @@ export function SceneBoundary({
   reducedMotion,
   scrollProgress,
 }: SceneBoundaryProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [isIntersecting, setIsIntersecting] = useState(true)
+  const [pageVisible, setPageVisible] = useState(
+    () => document.visibilityState !== 'hidden',
+  )
   const [status, setStatus] = useState<'checking' | 'ready' | 'unsupported'>(
     Scene ? 'checking' : 'unsupported',
   )
+
+  const handleSceneFailure = useCallback(() => setStatus('unsupported'), [])
+
+  useEffect(() => {
+    const syncVisibility = () => setPageVisible(document.visibilityState !== 'hidden')
+    document.addEventListener('visibilitychange', syncVisibility)
+    return () => document.removeEventListener('visibilitychange', syncVisibility)
+  }, [])
+
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container || !('IntersectionObserver' in window)) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsIntersecting(entry?.isIntersecting ?? true),
+      { rootMargin: '160px 0px', threshold: 0.01 },
+    )
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     if (!Scene) {
@@ -96,14 +123,32 @@ export function SceneBoundary({
   )
 
   if (!Scene || status !== 'ready') {
-    return <div className="scene-boundary">{fallback}</div>
+    return (
+      <div
+        ref={containerRef}
+        className="scene-boundary"
+        data-reduced-motion={reducedMotion}
+        data-scene-active={false}
+        data-scene-quality={quality}
+      >
+        {fallback}
+      </div>
+    )
   }
 
   return (
-    <div className="scene-boundary">
+    <div
+      ref={containerRef}
+      className="scene-boundary"
+      data-reduced-motion={reducedMotion}
+      data-scene-active={pageVisible && isIntersecting}
+      data-scene-quality={quality}
+    >
       <SceneErrorBoundary fallback={fallback}>
         <Suspense fallback={fallback}>
           <Scene
+            active={pageVisible && isIntersecting}
+            onFailure={handleSceneFailure}
             quality={quality}
             reducedMotion={reducedMotion}
             scrollProgress={scrollProgress}

@@ -40,8 +40,17 @@ function makeSegments(pairs: Array<[number, number]>) {
   return geometry
 }
 
-function pointOnSegment(start: Vector3, end: Vector3, progress: number) {
-  return new Vector3().lerpVectors(start, end, MathUtils.clamp(progress, 0, 1))
+function pointOnSegment(
+  target: Vector3,
+  start: Vector3,
+  end: Vector3,
+  progress: number,
+) {
+  return target.lerpVectors(start, end, MathUtils.clamp(progress, 0, 1))
+}
+
+function setElementOpacity(element: HTMLDivElement | null, opacity: number) {
+  if (element) element.style.opacity = String(MathUtils.clamp(opacity, 0, 1))
 }
 
 export function CyberIntrusion({ frameRef }: CyberIntrusionProps) {
@@ -63,6 +72,15 @@ export function CyberIntrusion({ frameRef }: CyberIntrusionProps) {
   )
   const ambientPositions = useMemo(() => new Float32Array(6), [])
   const anomalyPositions = useMemo(() => new Float32Array(6), [])
+  const workingPoints = useMemo(
+    () => ({
+      ambientA: new Vector3(),
+      ambientB: new Vector3(),
+      duplicate: new Vector3(),
+      primary: new Vector3(),
+    }),
+    [],
+  )
 
   useFrame(({ clock }) => {
     const ambientAttribute = ambientRef.current?.geometry.attributes.position as
@@ -71,8 +89,18 @@ export function CyberIntrusion({ frameRef }: CyberIntrusionProps) {
     if (ambientAttribute) {
       const positions = ambientAttribute.array as Float32Array
       const time = clock.getElapsedTime() * 0.12
-      const first = pointOnSegment(nodes[0]!, nodes[1]!, time % 1)
-      const second = pointOnSegment(nodes[2]!, nodes[4]!, (time * 0.72 + 0.38) % 1)
+      const first = pointOnSegment(
+        workingPoints.ambientA,
+        nodes[0]!,
+        nodes[1]!,
+        time % 1,
+      )
+      const second = pointOnSegment(
+        workingPoints.ambientB,
+        nodes[2]!,
+        nodes[4]!,
+        (time * 0.72 + 0.38) % 1,
+      )
       first.toArray(positions, 0)
       second.toArray(positions, 3)
       ambientAttribute.needsUpdate = true
@@ -80,8 +108,8 @@ export function CyberIntrusion({ frameRef }: CyberIntrusionProps) {
 
     const frame = frameRef.current
     const active = frame.active && frame.family === 'cyber'
-    let primary = nodes[0]!
-    let duplicate = nodes[0]!
+    const primary = workingPoints.primary.copy(nodes[0]!)
+    const duplicate = workingPoints.duplicate.copy(nodes[0]!)
     let duplicateOpacity = 0
     let eventOpacity = active ? 0.9 : 0
     let downstreamOpacity = 0.08
@@ -89,21 +117,21 @@ export function CyberIntrusion({ frameRef }: CyberIntrusionProps) {
     if (active) {
       const progress = frame.phaseProgress
       if (frame.phase === 'normal') {
-        primary = pointOnSegment(nodes[0]!, nodes[1]!, progress)
+        pointOnSegment(primary, nodes[0]!, nodes[1]!, progress)
         eventOpacity *= MathUtils.smoothstep(progress, 0, 0.25)
       } else if (frame.phase === 'reroute') {
-        primary = pointOnSegment(nodes[1]!, nodes[4]!, progress)
+        pointOnSegment(primary, nodes[1]!, nodes[4]!, progress)
       } else if (frame.phase === 'duplicate') {
-        primary = pointOnSegment(nodes[4]!, nodes[3]!, progress)
-        duplicate = pointOnSegment(nodes[4]!, nodes[2]!, progress)
+        pointOnSegment(primary, nodes[4]!, nodes[3]!, progress)
+        pointOnSegment(duplicate, nodes[4]!, nodes[2]!, progress)
         duplicateOpacity = MathUtils.smoothstep(progress, 0.08, 0.36)
       } else if (frame.phase === 'downstream') {
-        primary = pointOnSegment(nodes[3]!, nodes[5]!, progress)
-        duplicate = pointOnSegment(nodes[2]!, nodes[4]!, progress)
+        pointOnSegment(primary, nodes[3]!, nodes[5]!, progress)
+        pointOnSegment(duplicate, nodes[2]!, nodes[4]!, progress)
         duplicateOpacity = 0.66 * (1 - progress * 0.35)
         downstreamOpacity = 0.18 + Math.sin(progress * Math.PI) * 0.62
       } else if (frame.phase === 'exit') {
-        primary = pointOnSegment(nodes[5]!, exitPoint, progress)
+        pointOnSegment(primary, nodes[5]!, exitPoint, progress)
         eventOpacity *= 1 - MathUtils.smoothstep(progress, 0.55, 1)
         downstreamOpacity = 0.28 * (1 - progress)
       }
@@ -128,15 +156,18 @@ export function CyberIntrusion({ frameRef }: CyberIntrusionProps) {
       downstreamMaterialRef.current.opacity = downstreamOpacity
     }
 
-    const setOpacity = (element: HTMLDivElement | null, opacity: number) => {
-      if (element) element.style.opacity = String(MathUtils.clamp(opacity, 0, 1))
-    }
-    setOpacity(reusedLabelRef.current, frame.phase === 'duplicate' ? eventOpacity * duplicateOpacity : 0)
-    setOpacity(
+    setElementOpacity(
+      reusedLabelRef.current,
+      frame.phase === 'duplicate' ? eventOpacity * duplicateOpacity : 0,
+    )
+    setElementOpacity(
       lateralLabelRef.current,
       frame.phase === 'reroute' || frame.phase === 'downstream' ? eventOpacity * 0.78 : 0,
     )
-    setOpacity(exitLabelRef.current, frame.phase === 'exit' ? eventOpacity * 0.82 : 0)
+    setElementOpacity(
+      exitLabelRef.current,
+      frame.phase === 'exit' ? eventOpacity * 0.82 : 0,
+    )
   })
 
   return (

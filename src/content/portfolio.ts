@@ -31,7 +31,7 @@ export const portfolio = {
         'A retrieval-augmented experiment for asking questions about Gerard’s experience.',
       status: 'experiment',
       technologies: ['LLM', 'RAG', 'Generative AI'],
-      image: '/images/llm-genai-ragapp.png',
+      image: '/images/llm-genai-ragapp.jpg',
       imageAlt: 'Interface from the Chat with Gerard retrieval-augmented experiment',
       links: [],
     },

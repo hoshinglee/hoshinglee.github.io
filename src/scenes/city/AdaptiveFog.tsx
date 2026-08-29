@@ -3,7 +3,11 @@ import { useFrame } from '@react-three/fiber'
 import type { Fog } from 'three'
 
 import { cityPalette } from './config'
-import { getNarrativeWeights, type NarrativeProgressRef } from './narrative'
+import {
+  getDecisionWeight,
+  getStructureWeight,
+  type NarrativeProgressRef,
+} from './narrative'
 
 interface AdaptiveFogProps {
   progress: NarrativeProgressRef
@@ -14,7 +18,8 @@ export function AdaptiveFog({ progress }: AdaptiveFogProps) {
 
   useFrame(() => {
     if (!fogRef.current) return
-    const { decision, structure } = getNarrativeWeights(progress.current)
+    const structure = getStructureWeight(progress.current)
+    const decision = getDecisionWeight(progress.current)
     fogRef.current.near = 22 + structure * 7 + decision * 1.5
     fogRef.current.far = 84 + structure * 9 + decision * 3
   })

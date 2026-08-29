@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { lazy, Suspense, useMemo, useRef } from 'react'
 
 import type { ScrollProgressSource } from '../scrollProgress'
 import type { SceneQuality } from '../types'
@@ -15,12 +15,21 @@ import { generateCity } from './generateCity'
 import { Guardian } from './Guardian'
 import { Infrastructure } from './Infrastructure'
 import { InstancedCity } from './InstancedCity'
-import { LayeredHaze } from './LayeredHaze'
 import { Megastructures } from './Megastructures'
 import { NarrativeController } from './NarrativeController'
-import { ScrollNarrative } from './ScrollNarrative'
 import { shouldEnableMicroEvents } from './events/capabilities'
-import { MicroEventSystem } from './events/MicroEventSystem'
+
+const LayeredHaze = lazy(() =>
+  import('./LayeredHaze').then((module) => ({ default: module.LayeredHaze })),
+)
+const ScrollNarrative = lazy(() =>
+  import('./ScrollNarrative').then((module) => ({ default: module.ScrollNarrative })),
+)
+const MicroEventSystem = lazy(() =>
+  import('./events/MicroEventSystem').then((module) => ({
+    default: module.MicroEventSystem,
+  })),
+)
 
 interface CityWorldProps {
   features: CityFeatureConfig
@@ -38,6 +47,7 @@ export function CityWorld({
   const config = cityQuality[quality]
   const layout = useMemo(() => generateCity(`${CITY_SEED}-${quality}`, config), [config, quality])
   const narrativeProgress = useRef(0)
+  const lowMotion = reducedMotion || quality === 'low'
 
   return (
     <>
@@ -61,38 +71,47 @@ export function CityWorld({
       <Megastructures />
       <Infrastructure />
       {features.narrativeMode !== 'off' ? (
-        <ScrollNarrative
-          layout={layout}
-          progress={narrativeProgress}
-          quality={quality}
-        />
+        <Suspense fallback={null}>
+          <ScrollNarrative
+            layout={layout}
+            progress={narrativeProgress}
+            quality={quality}
+          />
+        </Suspense>
       ) : null}
       {shouldEnableMicroEvents(features, quality, reducedMotion) ? (
-        <MicroEventSystem features={features} />
+        <Suspense fallback={null}>
+          <MicroEventSystem features={features} />
+        </Suspense>
       ) : null}
       {features.atmosphereEnabled ? (
         <>
-          <LayeredHaze
-            layerCount={config.hazeLayers}
-            narrativeProgress={narrativeProgress}
-            reducedMotion={reducedMotion}
-          />
+          {quality !== 'low' ? (
+            <Suspense fallback={null}>
+              <LayeredHaze
+                layerCount={config.hazeLayers}
+                narrativeProgress={narrativeProgress}
+                reducedMotion={lowMotion}
+              />
+            </Suspense>
+          ) : null}
           <Atmosphere
             narrativeProgress={narrativeProgress}
             particleCount={config.particles}
             trafficCount={config.trafficPoints}
-            reducedMotion={reducedMotion}
+            reducedMotion={lowMotion}
           />
         </>
       ) : null}
       {features.guardianEnabled ? (
         <Guardian
-          reducedMotion={reducedMotion}
-          scanMode={features.scanMode}
+          reducedMotion={lowMotion}
+          restrained={quality === 'low'}
+          scanMode={quality === 'low' ? 'off' : features.scanMode}
           segments={config.guardianSegments}
         />
       ) : null}
-      <CameraRig reducedMotion={reducedMotion} />
+      <CameraRig reducedMotion={lowMotion} />
     </>
   )
 }

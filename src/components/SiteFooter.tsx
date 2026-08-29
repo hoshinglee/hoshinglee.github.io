@@ -17,6 +17,9 @@ export function SiteFooter({ contact }: SiteFooterProps) {
 
           return (
             <a
+              aria-label={
+                external ? `${item.label} (opens in a new tab)` : item.label
+              }
               href={item.href}
               key={item.href}
               target={external ? '_blank' : undefined}

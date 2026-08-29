@@ -12,7 +12,7 @@
   --line-strong: rgba(173, 214, 218, 0.32);
   --text: #eff7f5;
   --muted: #93a8ac;
-  --faint: #607479;
+  --faint: #7d9297;
   --accent: #75d9ce;
   --accent-strong: #a2f0e5;
   --status: #a8dab2;
@@ -26,14 +26,17 @@
 }
 
 html {
+  max-width: 100%;
+  overflow-x: clip;
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
 }
 
 body {
   margin: 0;
-  min-width: 320px;
+  min-width: 0;
   min-height: 100vh;
+  overflow-x: clip;
   background:
     radial-gradient(circle at 80% 10%, rgba(56, 112, 119, 0.14), transparent 28rem),
     linear-gradient(180deg, var(--page) 0%, var(--page-deep) 100%);
@@ -70,6 +73,12 @@ summary {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
+}
+
+@supports selector(:focus-visible) {
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
 }
 
 img {
@@ -470,6 +479,13 @@ p {
   padding: clamp(6rem, 12vw, 10rem) var(--gutter);
 }
 
+@supports (content-visibility: auto) {
+  .section:not(.section-work) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 56rem;
+  }
+}
+
 .section + .section {
   border-top: 1px solid var(--line);
 }
@@ -821,6 +837,8 @@ p {
 
 .terminal-head {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
   justify-content: space-between;
   padding: 0.8rem 1rem;
   border-bottom: 1px solid var(--line);
@@ -838,6 +856,7 @@ p {
   font-size: clamp(0.78rem, 1.5vw, 0.92rem);
   line-height: 1.75;
   overscroll-behavior: contain;
+  overflow-wrap: anywhere;
 }
 
 .terminal-output span {
@@ -1048,7 +1067,7 @@ p {
     --line-strong: rgba(27, 60, 64, 0.3);
     --text: #101c1f;
     --muted: #52666a;
-    --faint: #77898c;
+    --faint: #586c70;
     --accent: #087e78;
     --accent-strong: #045f5b;
     --status: #3a7650;
@@ -1070,6 +1089,8 @@ p {
 @media (max-width: 920px) {
   .site-header {
     grid-template-columns: auto 1fr;
+    background: color-mix(in srgb, var(--page) 96%, transparent);
+    backdrop-filter: none;
   }
 
   .site-header nav {
@@ -1089,9 +1110,22 @@ p {
     width: max-content;
   }
 
+  .site-header nav a,
+  .site-mark,
+  .header-contact {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+  }
+
+  .site-header nav a {
+    padding: 0 0.15rem;
+  }
+
   .header-contact {
     grid-row: 1;
     grid-column: 2;
+    justify-content: center;
     justify-self: end;
   }
 
@@ -1148,6 +1182,8 @@ p {
 @media (max-width: 640px) {
   .hero {
     align-items: end;
+    min-height: max(42rem, 100svh);
+    padding-top: 10rem;
     padding-bottom: 8rem;
   }
 
@@ -1242,6 +1278,12 @@ p {
 
   .site-footer nav {
     flex-wrap: wrap;
+  }
+
+  .site-footer nav a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
   }
 
   .footer-meta {

@@ -10,7 +10,11 @@ import {
 
 import type { CityLayout, TowerSpec } from './generateCity'
 import { cityPalette } from './config'
-import { getNarrativeWeights, type NarrativeProgressRef } from './narrative'
+import {
+  getDecisionWeight,
+  getStructureWeight,
+  type NarrativeProgressRef,
+} from './narrative'
 
 interface InstancedCityProps {
   layout: CityLayout
@@ -182,7 +186,8 @@ export function InstancedCity({ layout, narrativeProgress }: InstancedCityProps)
 
   useFrame(() => {
     if (!ghostMaterialRef.current) return
-    const { decision, structure } = getNarrativeWeights(narrativeProgress.current)
+    const structure = getStructureWeight(narrativeProgress.current)
+    const decision = getDecisionWeight(narrativeProgress.current)
     ghostMaterialRef.current.opacity = 0.2 - structure * 0.075 - decision * 0.025
   })
 
